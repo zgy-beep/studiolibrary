@@ -98,6 +98,19 @@ class AnimItem(baseitem.BaseItem):
                 "label": {"name": ""}
             },
             {
+                "name": "syncTimeline",
+                "title": tr("animation.syncTimeline", "Sync Timeline"),
+                "toolTip": tr(
+                    "animation.syncTimelineTip",
+                    "Set Maya's playback and animation ranges to the pasted clip."
+                ),
+                "type": "bool",
+                "inline": True,
+                "default": False,
+                "persistent": True,
+                "label": {"name": ""}
+            },
+            {
                 "name": "sourceTime",
                 "title": tr("animation.source", "source"),
                 "type": "range",
@@ -137,7 +150,8 @@ class AnimItem(baseitem.BaseItem):
             option=kwargs.get("option"),
             connect=kwargs.get("connect"),
             mirrorTable=kwargs.get("mirrorTable"),
-            currentTime=kwargs.get("currentTime")
+            currentTime=kwargs.get("currentTime"),
+            syncTimeline=kwargs.get("syncTimeline", False)
         )
 
     def saveSchema(self):

@@ -447,7 +447,7 @@ class Attribute(object):
 
             # Note: If the attribute is connected to referenced
             # animation then the following command will not work.
-            maya.cmds.pasteKey(fullname, option=option, time=time, connect=connect)
+            pasted = maya.cmds.pasteKey(fullname, option=option, time=time, connect=connect)
 
             if option == "replaceCompletely":
 
@@ -464,6 +464,8 @@ class Attribute(object):
                     maya.cmds.setAttr(dstCurve + ".postInfinity", postInfinity)
                     maya.cmds.setAttr(dstCurve + ".curveColor", *curveColor[0])
                     maya.cmds.setAttr(dstCurve + ".useCurveColor", useCurveColor)
+
+            return bool(pasted)
 
         except RuntimeError:
             msg = 'Cannot paste anim curve "{0}" to attribute "{1}"'

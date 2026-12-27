@@ -46,6 +46,40 @@ class TestUnicodeAnimation(unittest.TestCase):
         self.assertEqual(cmds.keyframe(self.node, at="tx", q=True, vc=True),
                          [1, 10])
 
+    def test_timeline_follows_pasted_range(self):
+        fields = ("animationStartTime", "animationEndTime", "minTime", "maxTime")
+
+        def timeline():
+            return tuple(cmds.playbackOptions(query=True, **{f: True}) for f in fields)
+
+        self.addCleanup(cmds.playbackOptions, **dict(zip(fields, timeline())))
+        self.addCleanup(cmds.currentTime, cmds.currentTime(query=True))
+        path = self.root + u"/走路"
+        item = animitem.AnimItem(path, library=studiolibrary.Library(self.root))
+        item.safeSave(objects=[self.node], frameRange=(1, 10), fileType="mayaAscii")
+        path += ".anim"
+        cmds.playbackOptions(animationStartTime=-20, animationEndTime=80,
+                             minTime=-10, maxTime=60)
+        original = timeline()
+        animitem.load(path, objects=[self.node])
+        self.assertEqual(timeline(), original)
+        animitem.load(path, objects=[self.node], attrs=[], syncTimeline=True)
+        self.assertEqual(timeline(), original)
+
+        self.addCleanup(cmds.undoInfo, state=cmds.undoInfo(query=True, state=True))
+        cmds.undoInfo(state=True)
+        cmds.currentTime(30)
+        animitem.load(path, objects=[self.node], currentTime=True, syncTimeline=True)
+        self.assertEqual(timeline(), (30, 39, 30, 39))
+        self.assertEqual(cmds.keyframe(self.node, at="tx", q=True, tc=True), [30, 39])
+
+        cmds.undo()
+        self.assertEqual(timeline(), original)
+
+        animitem.load(path, objects=[self.node], sourceTime=(3, 8),
+                      option="replace", currentTime=False, syncTimeline=True)
+        self.assertEqual(timeline(), (3, 8, 3, 8))
+
     def test_english(self):
         self.checkRoundTrip("library/walk", "mayaAscii")
 

@@ -74,6 +74,9 @@ class TestTranslation(unittest.TestCase):
             item.transferObject().description.return_value = "Save"
             form = self.form(item.loadSchema())
         self.assertEqual(form.value("comment"), "Save")
+        self.assertFalse(form.value("syncTimeline"))
+        form.setValue("syncTimeline", True)
+        self.assertTrue(form.value("syncTimeline"))
         form.setValue("option", "merge")
         self.assertEqual(form.value("option"), "merge")
         self.assertEqual(form.widget("option").widget().currentText(), "合并")

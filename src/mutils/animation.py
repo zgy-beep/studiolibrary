@@ -733,7 +733,8 @@ class Animation(mutils.Pose):
             option=None,
             connect=False,
             mirrorTable=None,
-            currentTime=None
+            currentTime=None,
+            syncTimeline=False
     ):
         """
         Load the animation data to the given objects or namespaces.
@@ -747,6 +748,7 @@ class Animation(mutils.Pose):
         :type connect: bool
         :type mirrorTable: mutils.MirrorTable
         :type currentTime: bool or None
+        :param syncTimeline: Fit playback and animation ranges to the pasted clip.
         """
         logger.info(u'Loading: {0}'.format(self.path()))
 
@@ -800,6 +802,7 @@ class Animation(mutils.Pose):
 
             srcTime = findFirstLastKeyframes(srcCurves, sourceTime)
             dstTime = moveTime(srcTime, startFrame)
+            pasted = False
 
             if option != PasteOption.ReplaceCompletely:
                 insertKeyframe(srcCurves, srcTime)
@@ -824,16 +827,24 @@ class Animation(mutils.Pose):
                     srcCurve = self.animCurve(srcNode.name(), attr, withNamespace=True)
 
                     if srcCurve:
-                        dstAttr.setAnimCurve(
+                        if dstAttr.setAnimCurve(
                             srcCurve,
                             time=dstTime,
                             option=option,
                             source=srcTime,
                             connect=connect
-                        )
+                        ):
+                            pasted = True
                     else:
                         value = self.attrValue(srcNode.name(), attr)
                         dstAttr.setStaticKeyframe(value, dstTime, option)
+
+            if syncTimeline and pasted:
+                start, end = dstTime
+                maya.cmds.playbackOptions(
+                    animationStartTime=start, animationEndTime=end,
+                    minTime=start, maxTime=end
+                )
 
         finally:
             self.close()

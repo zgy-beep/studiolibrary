@@ -15,6 +15,8 @@
     "animation.replace": "替换",
     "animation.replaceAll": "全部替换",
     "animation.source": "源帧范围",
+    "animation.syncTimeline": "同步时间轴",
+    "animation.syncTimelineTip": "将 Maya 的播放范围和动画起止帧设为粘贴后的动画片段范围。",
     "column.category": "类别",
     "column.categoryHeader": "类别",
     "column.copyText": "复制文本",
